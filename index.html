@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scaffolding Interaktif: Sistem Pertidaksamaan Linear Dua Variabel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .level-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .level-btn {
+            padding: 15px 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .level-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .level-btn.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-color: #fff;
+            box-shadow: 0 5px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .content-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .content-area {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .level-content {
+            display: none;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        .level-content.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .canvas-container {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        canvas {
+            width: 100%;
+            height: 550px;
+            border-radius: 10px;
+            cursor: crosshair;
+            border: 3px solid #dee2e6;
+            background: white;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        label {
+            font-weight: bold;
+            min-width: 80px;
+        }
+
+        input[type="number"], select {
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 1em;
+            width: 80px;
+        }
+
+        select {
+            width: 120px;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.5);
+        }
+
+        .explanation {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+        .quiz-option {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .quiz-option:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(5px);
+        }
+
+        .quiz-option.correct {
+            background: rgba(76, 175, 80, 0.3);
+            border-color: #4CAF50;
+        }
+
+        .quiz-option.incorrect {
+            background: rgba(244, 67, 54, 0.3);
+            border-color: #f44336;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        .feedback.success {
+            background: rgba(76, 175, 80, 0.3);
+            border: 2px solid #4CAF50;
+        }
+
+        .feedback.error {
+            background: rgba(244, 67, 54, 0.3);
+            border: 2px solid #f44336;
+        }
+
+        .progress-bar {
+            height: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 0%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .example-box {
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.1));
+            padding: 20px;
+            border-radius: 15px;
+            margin: 15px 0;
+            border-left: 5px solid #f5576c;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 0 5px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .step.completed {
+            background: linear-gradient(135deg, #4CAF50, #8BC34A);
+        }
+
+        .step.active {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            transform: scale(1.05);
+        }
+
+        .legend {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border: 2px solid #dee2e6;
+        }
+
+        .legend-color {
+            width: 40px;
+            height: 25px;
+            border-radius: 4px;
+            border: 2px solid #333;
+        }
+
+        .legend-text {
+            color: #333;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .intersection-highlight {
+            animation: pulse 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Scaffolding Interaktif: SPtLDV</h1>
+            <p class="subtitle">Sistem Pertidaksamaan Linear Dua Variabel</p>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar">0%</div>
+        </div>
+
+        <div class="level-selector">
+            <button class="level-btn active" onclick="showLevel(1)">Level 1: Konsep Dasar</button>
+            <button class="level-btn" onclick="showLevel(2)">Level 2: Grafik Interaktif</button>
+            <button class="level-btn" onclick="showLevel(3)">Level 3: Sistem PtLDV</button>
+            <button class="level-btn" onclick="showLevel(4)">Level 4: Uji Pemahaman</button>
+        </div>
+
+        <!-- LEVEL 1: Konsep Dasar -->
+        <div id="level1" class="level-content active">
+            <div class="content-area">
+                <div class="card">
+                    <h2>📚 Definisi dan Konsep</h2>
+                    <div class="explanation">
+                        <h3>Apa itu Pertidaksamaan Linear Dua Variabel (PtLDV)?</h3>
+                        <p><strong>Pertidaksamaan Linear Dua Variabel</strong> adalah kalimat terbuka yang memuat dua variabel dengan pangkat tertinggi satu dan dihubungkan oleh tanda pertidaksamaan.</p>
+
+                        <div class="example-box">
+                            <h4>Bentuk Umum:</h4>
+                            <p><strong>ax + by < c</strong></p>
+                            <p><strong>ax + by > c</strong></p>
+                            <p><strong>ax + by ≤ c</strong></p>
+                            <p><strong>ax + by ≥ c</strong></p>
+                            <p style="margin-top: 10px;">di mana a, b, dan c adalah bilangan real, dan a ≠ 0 atau b ≠ 0</p>
+                        </div>
+
+                        <h4>Contoh:</h4>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>2x + 3y ≤ 12</li>
+                            <li>x - y > 5</li>
+                            <li>4x + 2y < 8</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>🎯 Perbedaan dengan Persamaan Linear</h2>
+                    <div class="explanation">
+                        <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                            <tr style="background: rgba(255,255,255,0.2);">
+                                <th style="padding: 10px; border: 1px solid rgba(255,255,255,0.3);">Aspek</th>
+                                <th style="padding: 10px; border: 1px solid rgba(255,255,255,0.3);">Persamaan</th>
+                                <th style="padding: 10px; border: 1px solid rgba(255,255,255,0.3);">Pertidaksamaan</th>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border: 1px solid rgba(255,255,255,0.3);">Tanda</td>
+                                <td style="padding: 10px; border: 1px solid rgba(255,255,255,0.3);">=</td>
+                                <td style="padding: 10px; border: 1px solid rgba(255,255,255,0.3);"><, >, ≤, ≥</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border: 1px solid rgba(255,255,255,0.3);">Grafik</td>
+                                <td style="padding: 10px; border: 1px solid rgba(255,255,255,0.3);">Garis</td>
+                                <td style="padding: 10px; border: 1px solid rgba(255,255,255,0.3);">Daerah (arsiran)</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border: 1px solid rgba(255,255,255,0.3);">Penyelesaian</td>
+                                <td style="padding: 10px; border: 1px solid rgba(255,255,255,0.3);">Titik pada garis</td>
+                                <td style="padding: 10px; border: 1px solid rgba(255,255,255,0.3);">Daerah pada bidang</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="example-box" style="margin-top: 20px;">
+                        <h4>💡 Tips Penting:</h4>
+                        <ul style="margin-left: 20px; line-height: 1.8;">
+                            <li>Garis <strong>putus-putus (---)</strong> untuk < atau ></li>
+                            <li>Garis <strong>utuh (—)</strong> untuk ≤ atau ≥</li>
+                            <li>Gunakan <strong>titik uji</strong> untuk menentukan daerah penyelesaian</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📝 Langkah-Langkah Menggambar Grafik PtLDV</h2>
+                <div class="step-indicator">
+                    <div class="step completed">1. Ubah ke Persamaan</div>
+                    <div class="step completed">2. Gambar Garis Batas</div>
+                    <div class="step completed">3. Uji Titik</div>
+                    <div class="step completed">4. Arsir Daerah</div>
+                </div>
+
+                <div class="explanation">
+                    <div class="example-box">
+                        <h4>Contoh: 2x + y ≤ 6</h4>
+                        <p><strong>Langkah 1:</strong> Ubah menjadi persamaan → 2x + y = 6</p>
+                        <p><strong>Langkah 2:</strong> Tentukan titik potong:</p>
+                        <ul style="margin-left: 20px;">
+                            <li>Titik potong sumbu x (y=0): 2x = 6 → x = 3 → (3, 0)</li>
+                            <li>Titik potong sumbu y (x=0): y = 6 → (0, 6)</li>
+                        </ul>
+                        <p><strong>Langkah 3:</strong> Gambar garis <strong>utuh</strong> (karena ada tanda =)</p>
+                        <p><strong>Langkah 4:</strong> Uji titik (0,0): 2(0) + 0 ≤ 6 → 0 ≤ 6 ✓ (BENAR)</p>
+                        <p><strong>Langkah 5:</strong> Arsir daerah yang memuat titik (0,0)</p>
+                    </div>
+                </div>
+
+                <button onclick="showLevel(2)" style="width: 100%; margin-top: 20px; font-size: 1.1em;">
+                    Lanjut ke Grafik Interaktif →
+                </button>
+            </div>
+        </div>
+
+        <!-- LEVEL 2: Grafik Interaktif -->
+        <div id="level2" class="level-content">
+            <div class="content-area">
+                <div class="card">
+                    <h2>🎨 Visualisasi Interaktif</h2>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label>Koefisien a:</label>
+                            <input type="number" id="coefA" value="2" min="-10" max="10" step="1" onchange="drawGraph()">
+                            <label>Koefisien b:</label>
+                            <input type="number" id="coefB" value="1" min="-10" max="10" step="1" onchange="drawGraph()">
+                        </div>
+                        <div class="control-group">
+                            <label>Konstanta c:</label>
+                            <input type="number" id="coefC" value="6" min="-20" max="20" step="1" onchange="drawGraph()">
+                            <label>Tanda:</label>
+                            <select id="inequalitySign" onchange="drawGraph()">
+                                <option value="<=">≤</option>
+                                <option value=">=">≥</option>
+                                <option value="<"><</option>
+                                <option value=">">></option>
+                            </select>
+                        </div>
+                        <button onclick="drawGraph()">🎯 Gambar Grafik</button>
+                        <button onclick="resetGraph()">🔄 Reset</button>
+                    </div>
+
+                    <div id="currentInequality" style="text-align: center; font-size: 1.8em; margin: 15px 0; font-weight: bold; color: #fff; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">
+                        2x + 1y ≤ 6
+                    </div>
+
+                    <div class="canvas-container">
+                        <canvas id="graphCanvas"></canvas>
+                    </div>
+
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: rgba(33, 150, 243, 0.5);"></div>
+                            <span class="legend-text">Daerah Penyelesaian</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: white; border: 3px solid #2196F3;"></div>
+                            <span class="legend-text">Garis Batas</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: white; border: 3px dashed #2196F3;"></div>
+                            <span class="legend-text">Garis Putus (< atau >)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>🧪 Uji Titik Interaktif</h2>
+                    <div class="explanation">
+                        <p>Klik pada grafik di sebelah kiri untuk menguji apakah titik tersebut termasuk daerah penyelesaian!</p>
+                    </div>
+
+                    <div id="testPointResult" class="explanation" style="display: none;">
+                        <h3>Hasil Uji Titik:</h3>
+                        <p id="testPointCoords"></p>
+                        <p id="testPointCalculation"></p>
+                        <p id="testPointConclusion"></p>
+                    </div>
+
+                    <div class="example-box">
+                        <h4>📌 Cara Penggunaan:</h4>
+                        <ol style="margin-left: 20px; line-height: 1.8;">
+                            <li>Atur nilai koefisien a, b, dan konstanta c</li>
+                            <li>Pilih tanda pertidaksamaan</li>
+                            <li>Klik "Gambar Grafik"</li>
+                            <li>Klik pada grafik untuk menguji titik</li>
+                            <li>Perhatikan apakah titik berada di daerah penyelesaian (arsiran biru)</li>
+                        </ol>
+                    </div>
+
+                    <div class="example-box" style="margin-top: 20px;">
+                        <h4>🎓 Latihan Mandiri:</h4>
+                        <p>Coba gambar grafik berikut:</p>
+                        <ul style="margin-left: 20px; line-height: 1.8;">
+                            <li>x + y ≤ 5</li>
+                            <li>2x - y > 4</li>
+                            <li>3x + 2y ≥ 12</li>
+                        </ul>
+                    </div>
+
+                    <button onclick="showLevel(3)" style="width: 100%; margin-top: 20px;">
+                        Lanjut ke Sistem PtLDV →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- LEVEL 3: Sistem PtLDV -->
+        <div id="level3" class="level-content">
+            <div class="content-area">
+                <div class="card">
+                    <h2>🔗 Sistem Pertidaksamaan Linear Dua Variabel</h2>
+                    <div class="explanation">
+                        <h3>Apa itu SPtLDV?</h3>
+                        <p><strong>Sistem Pertidaksamaan Linear Dua Variabel (SPtLDV)</strong> adalah gabungan dari dua atau lebih pertidaksamaan linear dua variabel yang harus dipenuhi secara bersamaan.</p>
+
+                        <div class="example-box">
+                            <h4>Contoh SPtLDV:</h4>
+                            <p style="font-size: 1.2em; text-align: center; margin: 15px 0;">
+                                2x + y ≤ 8<br>
+                                x + 2y ≤ 8<br>
+                                x ≥ 0<br>
+                                y ≥ 0
+                            </p>
+                        </div>
+
+                        <h4>Daerah Penyelesaian:</h4>
+                        <p>Daerah penyelesaian SPtLDV adalah <strong>irisan</strong> dari semua daerah penyelesaian pertidaksamaan yang membentuk sistem tersebut.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>🎨 Visualisasi SPtLDV</h2>
+                    <div class="controls">
+                        <h4 style="color: #2196F3; font-size: 1.1em;">📐 Pertidaksamaan 1 (Garis Biru):</h4>
+                        <div class="control-group">
+                            <input type="number" id="sys1a" value="2" min="-10" max="10"> x +
+                            <input type="number" id="sys1b" value="1" min="-10" max="10"> y
+                            <select id="sys1sign">
+                                <option value="<=">≤</option>
+                                <option value=">=">≥</option>
+                            </select>
+                            <input type="number" id="sys1c" value="8" min="0" max="20">
+                        </div>
+
+                        <h4 style="color: #FF5722; font-size: 1.1em;">📐 Pertidaksamaan 2 (Garis Oranye):</h4>
+                        <div class="control-group">
+                            <input type="number" id="sys2a" value="1" min="-10" max="10"> x +
+                            <input type="number" id="sys2b" value="2" min="-10" max="10"> y
+                            <select id="sys2sign">
+                                <option value="<=">≤</option>
+                                <option value=">=">≥</option>
+                            </select>
+                            <input type="number" id="sys2c" value="8" min="0" max="20">
+                        </div>
+
+                        <button onclick="drawSystemGraph()">🎯 Gambar Sistem</button>
+                    </div>
+
+                    <div class="canvas-container">
+                        <canvas id="systemCanvas"></canvas>
+                    </div>
+
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: rgba(33, 150, 243, 0.35);"></div>
+                            <span class="legend-text">Solusi Pertidaksamaan 1</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: rgba(255, 87, 34, 0.35);"></div>
+                            <span class="legend-text">Solusi Pertidaksamaan 2</span>
+                        </div>
+                        <div class="legend-item intersection-highlight">
+                            <div class="legend-color" style="background: rgba(46, 125, 50, 0.7); border: 3px solid #2E7D32;"></div>
+                            <span class="legend-text">⭐ IRISAN (DHP)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: white; border: 3px solid #2196F3;"></div>
+                            <span class="legend-text">Garis Batas 1</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: white; border: 3px solid #FF5722;"></div>
+                            <span class="legend-text">Garis Batas 2</span>
+                        </div>
+                    </div>
+
+                    <div class="explanation">
+                        <h4>🔍 Interpretasi Grafik:</h4>
+                        <p><strong style="color: #2196F3;">⬛ Daerah biru transparan</strong>: Memenuhi pertidaksamaan 1 saja</p>
+                        <p><strong style="color: #FF5722;">⬛ Daerah oranye transparan</strong>: Memenuhi pertidaksamaan 2 saja</p>
+                        <p><strong style="color: #2E7D32;">⬛ Daerah HIJAU PEKAT (DHP)</strong>: Memenuhi KEDUA pertidaksamaan sekaligus - inilah <strong>DAERAH HIMPUNAN PENYELESAIAN (DHP)</strong> sistem!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📊 Aplikasi dalam Kehidupan Nyata</h2>
+                <div class="example-box">
+                    <h4>Contoh Kasus: Produksi Roti</h4>
+                    <p>Sebuah toko roti memproduksi dua jenis roti: Roti A dan Roti B.</p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Roti A membutuhkan 2 kg tepung dan 1 kg gula</li>
+                        <li>Roti B membutuhkan 1 kg tepung dan 2 kg gula</li>
+                        <li>Tersedia 8 kg tepung dan 8 kg gula</li>
+                        <li>Berapa banyak maksimal masing-masing roti yang dapat diproduksi?</li>
+                    </ul>
+
+                    <h4 style="margin-top: 15px;">Model Matematika:</h4>
+                    <p style="margin-left: 20px;">
+                        Misalkan x = jumlah Roti A, y = jumlah Roti B<br>
+                        <span style="color: #2196F3; font-weight: bold;">Kendala tepung: 2x + y ≤ 8</span><br>
+                        <span style="color: #FF5722; font-weight: bold;">Kendala gula: x + 2y ≤ 8</span><br>
+                        x ≥ 0, y ≥ 0
+                    </p>
+                    <p style="margin-top: 10px;"><strong>Daerah hijau pada grafik</strong> menunjukkan semua kombinasi produksi yang memungkinkan!</p>
+                </div>
+
+                <button onclick="showLevel(4)" style="width: 100%; margin-top: 20px;">
+                    Lanjut ke Uji Pemahaman →
+                </button>
+            </div>
+        </div>
+
+        <!-- LEVEL 4: Uji Pemahaman -->
+        <div id="level4" class="level-content">
+            <div class="card">
+                <h2>🎓 Uji Pemahaman</h2>
+
+                <div class="explanation">
+                    <h3>Soal 1:</h3>
+                    <p>Manakah yang merupakan pertidaksamaan linear dua variabel?</p>
+                </div>
+
+                <div class="quiz-option" onclick="checkAnswer(1, 'A')">
+                    A. x² + y ≤ 5
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(1, 'B')">
+                    B. 2x + 3y ≤ 10
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(1, 'C')">
+                    C. xy ≥ 8
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(1, 'D')">
+                    D. x/y < 4
+                </div>
+
+                <div id="feedback1" class="feedback"></div>
+            </div>
+
+            <div class="card">
+                <h3>Soal 2:</h3>
+                <p>Untuk pertidaksamaan 2x + y ≤ 6, titik potong dengan sumbu x adalah...</p>
+
+                <div class="quiz-option" onclick="checkAnswer(2, 'A')">
+                    A. (2, 0)
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(2, 'B')">
+                    B. (3, 0)
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(2, 'C')">
+                    C. (0, 6)
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(2, 'D')">
+                    D. (6, 0)
+                </div>
+
+                <div id="feedback2" class="feedback"></div>
+            </div>
+
+            <div class="card">
+                <h3>Soal 3:</h3>
+                <p>Apakah titik (2, 3) memenuhi pertidaksamaan x + 2y ≤ 8?</p>
+
+                <div class="quiz-option" onclick="checkAnswer(3, 'A')">
+                    A. Ya, karena 2 + 2(3) = 8 ≤ 8
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(3, 'B')">
+                    B. Tidak, karena 2 + 3 = 5 > 8
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(3, 'C')">
+                    C. Ya, karena x dan y positif
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(3, 'D')">
+                    D. Tidak, karena titik berada di luar grafik
+                </div>
+
+                <div id="feedback3" class="feedback"></div>
+            </div>
+
+            <div class="card" id="completionCard" style="display: none; text-align: center;">
+                <h2 style="font-size: 3em;">🎉</h2>
+                <h2>Selamat!</h2>
+                <p style="font-size: 1.3em; margin: 20px 0;">Anda telah menyelesaikan semua level pembelajaran SPtLDV!</p>
+                <div id="finalScore" style="font-size: 2em; font-weight: bold; margin: 20px 0;"></div>
+                <button onclick="resetQuiz()" style="margin-top: 20px;">🔄 Ulangi Kuis</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 1;
+        let quizScores = {1: 0, 2: 0, 3: 0};
+        let quizAttempts = {1: false, 2: false, 3: false};
+
+        const correctAnswers = {
+            1: 'B',
+            2: 'B',
+            3: 'A'
+        };
+
+        function showLevel(level) {
+            for(let i = 1; i <= 4; i++) {
+                document.getElementById('level' + i).classList.remove('active');
+                document.querySelectorAll('.level-btn')[i-1].classList.remove('active');
+            }
+
+            document.getElementById('level' + level).classList.add('active');
+            document.querySelectorAll('.level-btn')[level-1].classList.add('active');
+            currentLevel = level;
+
+            updateProgress();
+
+            if(level === 2) {
+                setTimeout(drawGraph, 100);
+            } else if(level === 3) {
+                setTimeout(drawSystemGraph, 100);
+            }
+        }
+
+        function updateProgress() {
+            let progress = (currentLevel / 4) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressBar').textContent = Math.round(progress) + '%';
+        }
+
+        function drawGraph() {
+            const canvas = document.getElementById('graphCanvas');
+            if(!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width = 850;
+            const height = canvas.height = 650;
+
+            // Background
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+
+            const a = parseFloat(document.getElementById('coefA').value) || 0;
+            const b = parseFloat(document.getElementById('coefB').value) || 0;
+            const c = parseFloat(document.getElementById('coefC').value) || 0;
+            const sign = document.getElementById('inequalitySign').value;
+
+            let signDisplay = sign === '<=' ? '≤' : sign === '>=' ? '≥' : sign;
+            document.getElementById('currentInequality').textContent = 
+                `${a}x + ${b}y ${signDisplay} ${c}`;
+
+            const scale = 45;
+            const originX = width / 2;
+            const originY = height / 2;
+
+            // Draw grid FIRST
+            drawEnhancedGrid(ctx, width, height, scale, originX, originY);
+
+            // Shade solution region
+            ctx.fillStyle = 'rgba(33, 150, 243, 0.5)';
+
+            const testValue = a * 0 + b * 0;
+            let shouldShadeBelow = false;
+
+            if(sign === '<=') {
+                shouldShadeBelow = testValue <= c;
+            } else if(sign === '>=') {
+                shouldShadeBelow = testValue >= c;
+            } else if(sign === '<') {
+                shouldShadeBelow = testValue < c;
+            } else if(sign === '>') {
+                shouldShadeBelow = testValue > c;
+            }
+
+            ctx.beginPath();
+
+            if(b !== 0) {
+                if(shouldShadeBelow) {
+                    ctx.moveTo(0, originY - ((c - a * (-10)) / b) * scale);
+                    for(let x = -10; x <= 10; x += 0.1) {
+                        const y = (c - a * x) / b;
+                        ctx.lineTo(originX + x * scale, originY - y * scale);
+                    }
+                    ctx.lineTo(width, height);
+                    ctx.lineTo(0, height);
+                    ctx.closePath();
+                } else {
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(width, 0);
+                    ctx.lineTo(width, originY - ((c - a * 10) / b) * scale);
+                    for(let x = 10; x >= -10; x -= 0.1) {
+                        const y = (c - a * x) / b;
+                        ctx.lineTo(originX + x * scale, originY - y * scale);
+                    }
+                    ctx.lineTo(0, originY - ((c - a * (-10)) / b) * scale);
+                    ctx.closePath();
+                }
+            } else if(a !== 0) {
+                const xVal = c / a;
+                if(sign === '>=' || sign === '>') {
+                    ctx.rect(originX + xVal * scale, 0, width - (originX + xVal * scale), height);
+                } else {
+                    ctx.rect(0, 0, originX + xVal * scale, height);
+                }
+            }
+
+            ctx.fill();
+
+            // Add pattern/texture to shaded area
+            ctx.strokeStyle = 'rgba(33, 150, 243, 0.2)';
+            ctx.lineWidth = 1;
+            for(let i = 0; i < width; i += 15) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, height);
+                ctx.stroke();
+            }
+
+            // Draw boundary line ON TOP with enhanced style
+            ctx.strokeStyle = '#1976D2';
+            ctx.lineWidth = 4;
+
+            if(sign === '<' || sign === '>') {
+                ctx.setLineDash([15, 10]);
+            } else {
+                ctx.setLineDash([]);
+            }
+
+            ctx.beginPath();
+
+            if(b !== 0) {
+                const xMin = -10;
+                const xMax = 10;
+                const yMin = (c - a * xMin) / b;
+                const yMax = (c - a * xMax) / b;
+
+                ctx.moveTo(originX + xMin * scale, originY - yMin * scale);
+                ctx.lineTo(originX + xMax * scale, originY - yMax * scale);
+
+                // Draw intercept points
+                if(a !== 0) {
+                    const xIntercept = c / a;
+                    if(xIntercept >= -10 && xIntercept <= 10) {
+                        drawPoint(ctx, originX + xIntercept * scale, originY, '#1976D2', 8);
+                    }
+                }
+                if(b !== 0) {
+                    const yIntercept = c / b;
+                    if(yIntercept >= -10 && yIntercept <= 10) {
+                        drawPoint(ctx, originX, originY - yIntercept * scale, '#1976D2', 8);
+                    }
+                }
+            } else if(a !== 0) {
+                const xVal = c / a;
+                ctx.moveTo(originX + xVal * scale, 0);
+                ctx.lineTo(originX + xVal * scale, height);
+            }
+
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Redraw axes on top
+            drawEnhancedAxes(ctx, width, height, scale, originX, originY);
+
+            canvas.onclick = function(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const clickY = e.clientY - rect.top;
+
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+
+                const canvasX = clickX * scaleX;
+                const canvasY = clickY * scaleY;
+
+                const x = (canvasX - originX) / scale;
+                const y = (originY - canvasY) / scale;
+
+                testPoint(x, y, a, b, c, sign);
+            };
+        }
+
+        function drawEnhancedGrid(ctx, width, height, scale, originX, originY) {
+            // Fine grid
+            ctx.strokeStyle = '#f0f0f0';
+            ctx.lineWidth = 1;
+
+            for(let i = -10; i <= 10; i++) {
+                ctx.beginPath();
+                ctx.moveTo(originX + i * scale, 0);
+                ctx.lineTo(originX + i * scale, height);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(0, originY - i * scale);
+                ctx.lineTo(width, originY - i * scale);
+                ctx.stroke();
+            }
+
+            // Major grid every 5 units
+            ctx.strokeStyle = '#d0d0d0';
+            ctx.lineWidth = 1.5;
+
+            for(let i = -10; i <= 10; i += 5) {
+                if(i === 0) continue;
+                ctx.beginPath();
+                ctx.moveTo(originX + i * scale, 0);
+                ctx.lineTo(originX + i * scale, height);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(0, originY - i * scale);
+                ctx.lineTo(width, originY - i * scale);
+                ctx.stroke();
+            }
+        }
+
+        function drawEnhancedAxes(ctx, width, height, scale, originX, originY) {
+            // X-axis
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, originY);
+            ctx.lineTo(width, originY);
+            ctx.stroke();
+
+            // Y-axis
+            ctx.beginPath();
+            ctx.moveTo(originX, 0);
+            ctx.lineTo(originX, height);
+            ctx.stroke();
+
+            // Arrows
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.moveTo(width, originY);
+            ctx.lineTo(width - 15, originY - 7);
+            ctx.lineTo(width - 15, originY + 7);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(originX, 0);
+            ctx.lineTo(originX - 7, 15);
+            ctx.lineTo(originX + 7, 15);
+            ctx.closePath();
+            ctx.fill();
+
+            // Labels
+            ctx.font = 'bold 18px Arial';
+            ctx.fillStyle = '#000000';
+            ctx.fillText('X', width - 30, originY - 15);
+            ctx.fillText('Y', originX + 15, 25);
+
+            // Tick marks and numbers
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+
+            for(let i = -10; i <= 10; i++) {
+                if(i === 0) continue;
+
+                // X-axis ticks
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(originX + i * scale, originY - 8);
+                ctx.lineTo(originX + i * scale, originY + 8);
+                ctx.stroke();
+
+                if(i % 2 === 0) {
+                    ctx.fillStyle = '#000000';
+                    ctx.fillText(i.toString(), originX + i * scale, originY + 12);
+                }
+
+                // Y-axis ticks
+                ctx.beginPath();
+                ctx.moveTo(originX - 8, originY - i * scale);
+                ctx.lineTo(originX + 8, originY - i * scale);
+                ctx.stroke();
+
+                if(i % 2 === 0) {
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(i.toString(), originX - 12, originY - i * scale);
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'top';
+                }
+            }
+
+            // Origin
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('0', originX - 15, originY + 12);
+        }
+
+        function drawPoint(ctx, x, y, color, size) {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        function drawSystemGraph() {
+            const canvas = document.getElementById('systemCanvas');
+            if(!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width = 850;
+            const height = canvas.height = 650;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+
+            const scale = 45;
+            const originX = width / 2;
+            const originY = height / 2;
+
+            drawEnhancedGrid(ctx, width, height, scale, originX, originY);
+
+            const a1 = parseFloat(document.getElementById('sys1a').value) || 2;
+            const b1 = parseFloat(document.getElementById('sys1b').value) || 1;
+            const c1 = parseFloat(document.getElementById('sys1c').value) || 8;
+            const sign1 = document.getElementById('sys1sign').value;
+
+            const a2 = parseFloat(document.getElementById('sys2a').value) || 1;
+            const b2 = parseFloat(document.getElementById('sys2b').value) || 2;
+            const c2 = parseFloat(document.getElementById('sys2c').value) || 8;
+            const sign2 = document.getElementById('sys2sign').value;
+
+            // Pixel-by-pixel coloring for precise regions
+            const imageData = ctx.createImageData(width, height);
+
+            for(let px = 0; px < width; px++) {
+                for(let py = 0; py < height; py++) {
+                    const x = (px - originX) / scale;
+                    const y = (originY - py) / scale;
+
+                    const val1 = a1 * x + b1 * y;
+                    const val2 = a2 * x + b2 * y;
+
+                    let satisfy1 = (sign1 === '<=') ? val1 <= c1 : val1 >= c1;
+                    let satisfy2 = (sign2 === '<=') ? val2 <= c2 : val2 >= c2;
+
+                    const inQuadrant1 = x >= 0 && y >= 0;
+
+                    const index = (py * width + px) * 4;
+
+                    if(satisfy1 && satisfy2 && inQuadrant1) {
+                        // INTERSECTION - DARK GREEN with HIGH OPACITY
+                        imageData.data[index] = 46;      // R
+                        imageData.data[index + 1] = 125; // G
+                        imageData.data[index + 2] = 50;  // B
+                        imageData.data[index + 3] = 180; // A - More opaque
+                    } else if(satisfy1 && inQuadrant1) {
+                        // Only inequality 1 - BLUE
+                        imageData.data[index] = 33;
+                        imageData.data[index + 1] = 150;
+                        imageData.data[index + 2] = 243;
+                        imageData.data[index + 3] = 90;
+                    } else if(satisfy2 && inQuadrant1) {
+                        // Only inequality 2 - ORANGE
+                        imageData.data[index] = 255;
+                        imageData.data[index + 1] = 87;
+                        imageData.data[index + 2] = 34;
+                        imageData.data[index + 3] = 90;
+                    }
+                }
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+
+            // Add diagonal pattern to intersection for extra emphasis
+            ctx.strokeStyle = 'rgba(46, 125, 50, 0.3)';
+            ctx.lineWidth = 2;
+            for(let i = -width; i < width * 2; i += 20) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i + height, height);
+                ctx.stroke();
+            }
+
+            // Draw boundary lines with enhanced style
+            ctx.strokeStyle = '#1976D2';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([]);
+
+            ctx.beginPath();
+            if(b1 !== 0) {
+                const x1 = -10, y1 = (c1 - a1 * x1) / b1;
+                const x2 = 10, y2 = (c1 - a1 * x2) / b1;
+                ctx.moveTo(originX + x1 * scale, originY - y1 * scale);
+                ctx.lineTo(originX + x2 * scale, originY - y2 * scale);
+            }
+            ctx.stroke();
+
+            ctx.strokeStyle = '#FF5722';
+            ctx.beginPath();
+            if(b2 !== 0) {
+                const x1 = -10, y1 = (c2 - a2 * x1) / b2;
+                const x2 = 10, y2 = (c2 - a2 * x2) / b2;
+                ctx.moveTo(originX + x1 * scale, originY - y1 * scale);
+                ctx.lineTo(originX + x2 * scale, originY - y2 * scale);
+            }
+            ctx.stroke();
+
+            // Mark intersection point of two lines
+            const det = a1 * b2 - a2 * b1;
+            if(det !== 0) {
+                const xInt = (c1 * b2 - c2 * b1) / det;
+                const yInt = (a1 * c2 - a2 * c1) / det;
+                if(xInt >= 0 && yInt >= 0) {
+                    drawPoint(ctx, originX + xInt * scale, originY - yInt * scale, '#2E7D32', 10);
+                }
+            }
+
+            // Mark x and y intercepts
+            if(b1 !== 0) {
+                const yInt1 = c1 / b1;
+                if(yInt1 >= 0) drawPoint(ctx, originX, originY - yInt1 * scale, '#1976D2', 7);
+            }
+            if(a1 !== 0) {
+                const xInt1 = c1 / a1;
+                if(xInt1 >= 0) drawPoint(ctx, originX + xInt1 * scale, originY, '#1976D2', 7);
+            }
+            if(b2 !== 0) {
+                const yInt2 = c2 / b2;
+                if(yInt2 >= 0) drawPoint(ctx, originX, originY - yInt2 * scale, '#FF5722', 7);
+            }
+            if(a2 !== 0) {
+                const xInt2 = c2 / a2;
+                if(xInt2 >= 0) drawPoint(ctx, originX + xInt2 * scale, originY, '#FF5722', 7);
+            }
+
+            // Redraw axes on top
+            drawEnhancedAxes(ctx, width, height, scale, originX, originY);
+        }
+
+        function testPoint(x, y, a, b, c, sign) {
+            const result = a * x + b * y;
+            let isSolution = false;
+
+            if(sign === '<=') {
+                isSolution = result <= c;
+            } else if(sign === '>=') {
+                isSolution = result >= c;
+            } else if(sign === '<') {
+                isSolution = result < c;
+            } else if(sign === '>') {
+                isSolution = result > c;
+            }
+
+            const resultDiv = document.getElementById('testPointResult');
+            resultDiv.style.display = 'block';
+
+            let signDisplay = sign === '<=' ? '≤' : sign === '>=' ? '≥' : sign;
+
+            document.getElementById('testPointCoords').innerHTML = 
+                `<strong>Titik yang diuji: (${x.toFixed(1)}, ${y.toFixed(1)})</strong>`;
+
+            document.getElementById('testPointCalculation').innerHTML = 
+                `<strong>Substitusi:</strong><br>` +
+                `${a} × (${x.toFixed(1)}) + ${b} × (${y.toFixed(1)}) = ${result.toFixed(2)}<br>` +
+                `<strong>Pengujian:</strong><br>` +
+                `Apakah ${result.toFixed(2)} ${signDisplay} ${c}?`;
+
+            if(isSolution) {
+                document.getElementById('testPointConclusion').innerHTML = 
+                    `<span style="color: #4CAF50; font-weight: bold; font-size: 1.2em;">✓ YA, BENAR!</span><br>` +
+                    `Karena ${result.toFixed(2)} ${signDisplay} ${c}, maka titik (${x.toFixed(1)}, ${y.toFixed(1)}) <strong>TERMASUK</strong> dalam daerah penyelesaian.`;
+            } else {
+                document.getElementById('testPointConclusion').innerHTML = 
+                    `<span style="color: #f44336; font-weight: bold; font-size: 1.2em;">✗ TIDAK, SALAH!</span><br>` +
+                    `Karena ${result.toFixed(2)} TIDAK ${signDisplay} ${c}, maka titik (${x.toFixed(1)}, ${y.toFixed(1)}) <strong>TIDAK TERMASUK</strong> dalam daerah penyelesaian.`;
+            }
+        }
+
+        function resetGraph() {
+            document.getElementById('coefA').value = 2;
+            document.getElementById('coefB').value = 1;
+            document.getElementById('coefC').value = 6;
+            document.getElementById('inequalitySign').value = '<=';
+            document.getElementById('testPointResult').style.display = 'none';
+            drawGraph();
+        }
+
+        function checkAnswer(questionNum, answer) {
+            if(quizAttempts[questionNum]) return;
+
+            const correct = (answer === correctAnswers[questionNum]);
+            quizAttempts[questionNum] = true;
+
+            if(correct) {
+                quizScores[questionNum] = 1;
+            }
+
+            const options = event.currentTarget.parentElement.querySelectorAll('.quiz-option');
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+                if(opt.textContent.trim().startsWith(correctAnswers[questionNum])) {
+                    opt.classList.add('correct');
+                } else if(opt === event.currentTarget && !correct) {
+                    opt.classList.add('incorrect');
+                }
+            });
+
+            const feedback = document.getElementById('feedback' + questionNum);
+            feedback.classList.add('show');
+
+            if(correct) {
+                feedback.classList.add('success');
+                feedback.innerHTML = '✓ Benar! Jawaban Anda tepat.';
+            } else {
+                feedback.classList.add('error');
+                feedback.innerHTML = '✗ Kurang tepat. Jawaban yang benar adalah ' + correctAnswers[questionNum] + '.';
+            }
+
+            if(quizAttempts[1] && quizAttempts[2] && quizAttempts[3]) {
+                setTimeout(showCompletion, 1000);
+            }
+        }
+
+        function showCompletion() {
+            const totalScore = quizScores[1] + quizScores[2] + quizScores[3];
+            const percentage = (totalScore / 3) * 100;
+
+            document.getElementById('completionCard').style.display = 'block';
+            document.getElementById('finalScore').textContent = 
+                `Skor Anda: ${totalScore}/3 (${percentage.toFixed(0)}%)`;
+
+            updateProgress();
+        }
+
+        function resetQuiz() {
+            quizScores = {1: 0, 2: 0, 3: 0};
+            quizAttempts = {1: false, 2: false, 3: false};
+
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+                opt.style.pointerEvents = 'auto';
+            });
+
+            document.querySelectorAll('.feedback').forEach(f => {
+                f.classList.remove('show', 'success', 'error');
+                f.style.display = 'none';
+            });
+
+            document.getElementById('completionCard').style.display = 'none';
+        }
+
+        window.onload = function() {
+            drawGraph();
+            drawSystemGraph();
+            updateProgress();
+        };
+    </script>
+</body>
+</html>
